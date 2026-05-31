@@ -10,7 +10,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 STATE_FILE="$PROJECT_DIR/.agentbox-state"
 KNOWN_HOSTS="$PROJECT_DIR/.agentbox-known-hosts"
-SSH_OPTS=(-A -o "UserKnownHostsFile=$KNOWN_HOSTS" -o "StrictHostKeyChecking=no")
+SSH_OPTS=(-A -o "UserKnownHostsFile=$KNOWN_HOSTS" -o "StrictHostKeyChecking=no" -o "ServerAliveInterval=30" -o "ServerAliveCountMax=3")
 
 # --- Colors & drawing ---
 BOLD='\033[1m'

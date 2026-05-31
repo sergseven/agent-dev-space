@@ -154,6 +154,15 @@ sed -i 's/^#\?KbdInteractiveAuthentication.*/KbdInteractiveAuthentication no/' "
 # Disable root login
 sed -i 's/^#\?PermitRootLogin.*/PermitRootLogin no/' "$SSHD_CONFIG"
 
+# Keepalives: detect and reap dead clients (e.g. laptop loses internet) after
+# ~90s instead of holding ghost sessions for the ~2h TCP keepalive default.
+# Reaps the stuck `docker exec ... tmux attach` so tmux flips back to detached
+# and is clean to re-attach.
+sed -i 's/^#\?ClientAliveInterval.*/ClientAliveInterval 30/' "$SSHD_CONFIG"
+sed -i 's/^#\?ClientAliveCountMax.*/ClientAliveCountMax 3/' "$SSHD_CONFIG"
+grep -q '^ClientAliveInterval' "$SSHD_CONFIG" || echo 'ClientAliveInterval 30' >> "$SSHD_CONFIG"
+grep -q '^ClientAliveCountMax' "$SSHD_CONFIG" || echo 'ClientAliveCountMax 3' >> "$SSHD_CONFIG"
+
 # Validate config before restarting
 if ! sshd -t; then
   err "SSH config validation failed. Skipping SSH restart to avoid lockout."
